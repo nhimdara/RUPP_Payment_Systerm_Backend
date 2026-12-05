@@ -64,7 +64,7 @@ public class SecurityConfig {
                                 "/error"
                         ).permitAll()
                         // Student profile and academic selection endpoints (accessible by authenticated student)
-                        .requestMatchers(HttpMethod.GET, "/api/v1/students/my-profile").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/students/my-profile", "/api/v1/students/my-profile/summary-card").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/students/my-academic-info").authenticated()
                         // Student management: Admin and Finance Staff
                         .requestMatchers("/api/v1/students/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_FINANCE_STAFF")
