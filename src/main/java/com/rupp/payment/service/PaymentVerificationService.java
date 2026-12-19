@@ -85,7 +85,7 @@ public class PaymentVerificationService {
                 hasher.hash(paymentId, userId, code), now, now.plus(config.codeTtl())));
         otpSender.send(userId, paymentId, code, challenge.getExpiresAt());
         auditService.record(AuditAction.OTP_REQUESTED, paymentId, "challengeId=" + challenge.getId());
-        return new OtpChallengeResponse(challenge.getId(), paymentId, challenge.getExpiresAt());
+        return new OtpChallengeResponse(challenge.getId(), paymentId, challenge.getExpiresAt(), code);
     }
 
     // Resend
@@ -107,7 +107,7 @@ public class PaymentVerificationService {
         challenge.resend(hasher.hash(challenge.getPaymentId(), userId, code), now, now.plus(config.codeTtl()));
         otpSender.send(userId, challenge.getPaymentId(), code, challenge.getExpiresAt());
         auditService.record(AuditAction.OTP_RESENT, challenge.getPaymentId(), "challengeId=" + challengeId);
-        return new OtpChallengeResponse(challenge.getId(), challenge.getPaymentId(), challenge.getExpiresAt());
+        return new OtpChallengeResponse(challenge.getId(), challenge.getPaymentId(), challenge.getExpiresAt(), code);
     }
 
     // Verify (attempt counters and lockout must persist even though an exception is thrown)
