@@ -118,6 +118,12 @@ The application will start on **port `8082`**:
 http://localhost:8082
 ```
 
+### Neon
+
+The repository's `neon.ts` provisions PostgreSQL, Neon Auth, AI Gateway, Realtime, and the `hello` Neon Function. Run `npx neon@latest deploy` after linking the project. The Spring Boot datasource reads `DATABASE_URL` from the process environment, or from the CLI-generated `.env.local` during local development, and converts Neon's PostgreSQL URI to a pgJDBC connection. Set the Neon variables in the hosting environment for deployed runs.
+
+The app keeps its existing Spring Security JWT identity. Neon Auth is provisioned for a future client or an intentional auth migration; the current Spring backend does not replace its existing login endpoints with Managed Better Auth.
+
 ---
 
 ## 🧪 Running Tests
