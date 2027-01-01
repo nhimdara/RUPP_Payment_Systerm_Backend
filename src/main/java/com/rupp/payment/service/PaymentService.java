@@ -1,5 +1,6 @@
 package com.rupp.payment.service;
 
+import com.rupp.payment.dto.request.AdminCreatePaymentRequest;
 import com.rupp.payment.dto.request.CreatePaymentRequest;
 import com.rupp.payment.dto.request.PaymentSearchCriteria;
 import com.rupp.payment.dto.request.UpdatePaymentStatusRequest;
@@ -31,19 +32,22 @@ public class PaymentService {
     private final StudentRepository studentRepository;
     private final TuitionFeeStructureRepository feeStructureRepository;
     private final PaymentStateMachine paymentStateMachine;
+    private final NotificationService notificationService;
 
     public PaymentService(PaymentRepository paymentRepository,
                           PaymentDetailRepository paymentDetailRepository,
                           ReceiptRepository receiptRepository,
                           StudentRepository studentRepository,
                           TuitionFeeStructureRepository feeStructureRepository,
-                          PaymentStateMachine paymentStateMachine) {
+                          PaymentStateMachine paymentStateMachine,
+                          NotificationService notificationService) {
         this.paymentRepository = paymentRepository;
         this.paymentDetailRepository = paymentDetailRepository;
         this.receiptRepository = receiptRepository;
         this.studentRepository = studentRepository;
         this.feeStructureRepository = feeStructureRepository;
         this.paymentStateMachine = paymentStateMachine;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -74,6 +78,59 @@ public class PaymentService {
         payment.addDetail(detail);
 
         Payment savedPayment = paymentRepository.save(payment);
+        return PaymentResponse.from(savedPayment);
+    }
+
+    @Transactional
+    public PaymentResponse createPaymentForStudent(User actor, AdminCreatePaymentRequest request) {
+        Student student = studentRepository.findById(request.getStudentId())
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + request.getStudentId()));
+
+        TuitionFeeStructure feeStructure = feeStructureRepository.findById(request.getFeeStructureId())
+                .orElseThrow(() -> new ResourceNotFoundException("Tuition fee structure not found with id: " + request.getFeeStructureId()));
+
+        String txRef = request.getTransactionRef() != null ? request.getTransactionRef().trim() : "";
+        if (txRef.isEmpty()) {
+            txRef = "ADM-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+                    + "-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+        }
+
+        if (paymentDetailRepository.existsByTransactionRef(txRef)) {
+            throw new BadRequestException("Transaction reference '" + txRef + "' already exists");
+        }
+
+        boolean confirmNow = request.getConfirmImmediately() == null || request.getConfirmImmediately();
+
+        Payment payment = new Payment();
+        payment.setStudent(student);
+        payment.setFeeStructure(feeStructure);
+        payment.setTotalPaid(request.getAmount());
+        payment.setStatus(confirmNow ? PaymentStatus.CONFIRMED : PaymentStatus.PENDING);
+        payment.setPaymentDate(LocalDateTime.now());
+        payment.setRemarks(request.getRemarks() != null && !request.getRemarks().trim().isEmpty()
+                ? request.getRemarks().trim()
+                : "Recorded by " + (actor != null && actor.getRole() == Role.ROLE_ADMIN ? "Admin" : "Finance Staff"));
+
+        PaymentDetail detail = new PaymentDetail(
+                request.getPaymentMethod().trim().toUpperCase(),
+                txRef,
+                request.getAmount()
+        );
+        payment.addDetail(detail);
+
+        Payment savedPayment = paymentRepository.save(payment);
+
+        if (confirmNow && savedPayment.getReceipt() == null) {
+            String receiptNumber = generateReceiptNumber(savedPayment.getId());
+            Receipt receipt = new Receipt(savedPayment, receiptNumber, LocalDateTime.now(), savedPayment.getTotalPaid());
+            savedPayment.setReceipt(receipt);
+            receiptRepository.save(receipt);
+        }
+
+        if (notificationService != null) {
+            notificationService.createPaymentAddedNotification(student, savedPayment, actor);
+        }
+
         return PaymentResponse.from(savedPayment);
     }
 
@@ -130,6 +187,9 @@ public class PaymentService {
         }
 
         Payment updatedPayment = paymentRepository.save(payment);
+        if (notificationService != null) {
+            notificationService.createPaymentStatusNotification(updatedPayment);
+        }
         return PaymentResponse.from(updatedPayment);
     }
 

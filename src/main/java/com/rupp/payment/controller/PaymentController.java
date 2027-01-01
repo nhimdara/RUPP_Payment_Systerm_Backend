@@ -1,5 +1,6 @@
 package com.rupp.payment.controller;
 
+import com.rupp.payment.dto.request.AdminCreatePaymentRequest;
 import com.rupp.payment.dto.request.CreatePaymentRequest;
 import com.rupp.payment.dto.request.PaymentSearchCriteria;
 import com.rupp.payment.dto.request.UpdatePaymentStatusRequest;
@@ -45,6 +46,15 @@ public class PaymentController {
         User currentUser = authService.getCurrentAuthenticatedUser();
         PaymentResponse response = paymentService.createPayment(currentUser, request);
         return new ResponseEntity<>(ApiResponse.success("Payment submitted successfully", response), HttpStatus.CREATED);
+    }
+
+    @PostMapping("/for-student")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_FINANCE_STAFF')")
+    @Operation(summary = "Admin/Finance add payment for student", description = "Allows Admin and Finance Staff to record a payment on behalf of a student and send a notification to the student's phone.")
+    public ResponseEntity<ApiResponse<PaymentResponse>> createPaymentForStudent(@Valid @RequestBody AdminCreatePaymentRequest request) {
+        User currentUser = authService.getCurrentAuthenticatedUser();
+        PaymentResponse response = paymentService.createPaymentForStudent(currentUser, request);
+        return new ResponseEntity<>(ApiResponse.success("Payment added for student successfully", response), HttpStatus.CREATED);
     }
 
     @GetMapping("/search")

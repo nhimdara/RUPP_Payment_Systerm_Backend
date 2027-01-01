@@ -57,6 +57,9 @@ class PaymentServiceTest {
     @Spy
     private PaymentStateMachine paymentStateMachine = new PaymentStateMachine();
 
+    @Mock
+    private NotificationService notificationService;
+
     @InjectMocks
     private PaymentService paymentService;
 
