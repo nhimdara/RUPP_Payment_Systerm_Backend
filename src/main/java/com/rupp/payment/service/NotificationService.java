@@ -41,7 +41,7 @@ public class NotificationService {
         boolean isConfirmed = payment.getStatus() == PaymentStatus.CONFIRMED;
         String title = isConfirmed
                 ? "Payment Confirmed (" + amountStr + ")"
-                : "New Payment Added (" + amountStr + ")";
+                : "Payment Request (" + amountStr + ")";
 
         StringBuilder msg = new StringBuilder();
         if (isConfirmed) {
@@ -52,11 +52,11 @@ public class NotificationService {
             }
         } else {
             msg.append(actorLabel).append(" added a payment of ")
-                    .append(amountStr).append(" via ").append(method);
+                    .append(amountStr).append(" for you to pay via ").append(method);
             if (!ref.isEmpty()) {
                 msg.append(" (Ref: ").append(ref).append(")");
             }
-            msg.append(". Status: ").append(payment.getStatus().name()).append(".");
+            msg.append(". Open RUPP Pay to complete your payment.");
         }
 
         Notification notification = new Notification(

@@ -24,7 +24,7 @@ public class AdminCreatePaymentRequest {
 
     private String remarks;
 
-    private Boolean confirmImmediately = Boolean.TRUE;
+    private Boolean confirmImmediately = Boolean.FALSE;
 
     public AdminCreatePaymentRequest() {
     }

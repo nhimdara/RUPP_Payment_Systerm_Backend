@@ -99,7 +99,7 @@ public class PaymentService {
             throw new BadRequestException("Transaction reference '" + txRef + "' already exists");
         }
 
-        boolean confirmNow = request.getConfirmImmediately() == null || request.getConfirmImmediately();
+        boolean confirmNow = Boolean.TRUE.equals(request.getConfirmImmediately());
 
         Payment payment = new Payment();
         payment.setStudent(student);
@@ -109,7 +109,7 @@ public class PaymentService {
         payment.setPaymentDate(LocalDateTime.now());
         payment.setRemarks(request.getRemarks() != null && !request.getRemarks().trim().isEmpty()
                 ? request.getRemarks().trim()
-                : "Recorded by " + (actor != null && actor.getRole() == Role.ROLE_ADMIN ? "Admin" : "Finance Staff"));
+                : "Added by " + (actor != null && actor.getRole() == Role.ROLE_ADMIN ? "Admin" : "Finance Staff") + " for student to pay");
 
         PaymentDetail detail = new PaymentDetail(
                 request.getPaymentMethod().trim().toUpperCase(),
