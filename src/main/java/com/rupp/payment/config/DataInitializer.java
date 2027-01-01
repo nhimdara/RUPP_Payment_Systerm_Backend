@@ -172,7 +172,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Semester 1", 1, year2025,
                         LocalDate.of(2024, 10, 1), LocalDate.of(2025, 2, 28), true)));
 
-        // Seed Tuition Fee Structures if none exist
+        // Seed Tuition Fee Structures for every Faculty + Academic Year combination
         TuitionFeeStructure feeStructure = feeStructureRepository.findByFacultyIdAndAcademicYearId(csFaculty.getId(), year2025.getId())
                 .orElseGet(() -> feeStructureRepository.save(new TuitionFeeStructure(
                         csFaculty,
@@ -180,6 +180,24 @@ public class DataInitializer implements CommandLineRunner {
                         new BigDecimal("600.00"),
                         LocalDate.of(2025, 11, 30)
                 )));
+
+        for (Faculty f : facultyRepository.findAll()) {
+            BigDecimal defaultAmount = switch (f.getFacultyName()) {
+                case "Information Technology Engineering", "Telecommunication Engineering" -> new BigDecimal("700.00");
+                case "Department of English" -> new BigDecimal("550.00");
+                case "Mathematics" -> new BigDecimal("500.00");
+                default -> new BigDecimal("600.00");
+            };
+            for (AcademicYear y : academicYearRepository.findAll()) {
+                feeStructureRepository.findByFacultyIdAndAcademicYearId(f.getId(), y.getId())
+                        .orElseGet(() -> feeStructureRepository.save(new TuitionFeeStructure(
+                                f,
+                                y,
+                                defaultAmount,
+                                y.getStartDate().plusMonths(2)
+                        )));
+            }
+        }
 
         // Seed Sample Payment and Receipt if none exist
         if (paymentRepository.count() == 0) {
