@@ -20,5 +20,5 @@ jobs:
           fi
           TARGET="${RENDER_URL%/}/health"
           echo "Pinging $TARGET"
-          curl -fsS --retry 2 --max-time 30 "$TARGET"
+          curl -fsS --retry 2 --max-time 120 "$TARGET"
           echo ""
