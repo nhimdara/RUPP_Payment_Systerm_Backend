@@ -12,12 +12,8 @@ jobs:
     steps:
       - name: Ping Render health endpoint
         env:
-          RENDER_URL: ${{ vars.RENDER_URL }}
+          RENDER_URL: ${{ vars.RENDER_URL || 'https://rupp-payment-systerm-backend-1.onrender.com' }}
         run: |
-          if [ -z "$RENDER_URL" ]; then
-            echo "ERROR: Set the RENDER_URL repository variable (e.g. https://your-app.onrender.com) in GitHub Settings -> Secrets and variables -> Actions -> Variables."
-            exit 1
-          fi
           TARGET="${RENDER_URL%/}/health"
           echo "Pinging $TARGET"
           curl -fsS --retry 2 --max-time 120 "$TARGET"
