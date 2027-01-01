@@ -62,8 +62,14 @@ public class DataInitializer implements CommandLineRunner {
         // Seed Faculties if none exist
         Faculty csFaculty = facultyRepository.findByFacultyName("Computer Science")
                 .orElseGet(() -> facultyRepository.save(new Faculty("Computer Science", "Faculty of Science")));
-        facultyRepository.findByFacultyName("Telecommunication Engineering")
+        Faculty teFaculty = facultyRepository.findByFacultyName("Telecommunication Engineering")
                 .orElseGet(() -> facultyRepository.save(new Faculty("Telecommunication Engineering", "Faculty of Engineering")));
+        Faculty iteFaculty = facultyRepository.findByFacultyName("Information Technology Engineering")
+                .orElseGet(() -> facultyRepository.save(new Faculty("Information Technology Engineering", "Faculty of Engineering")));
+        Faculty mathFaculty = facultyRepository.findByFacultyName("Mathematics")
+                .orElseGet(() -> facultyRepository.save(new Faculty("Mathematics", "Faculty of Science")));
+        Faculty englishFaculty = facultyRepository.findByFacultyName("Department of English")
+                .orElseGet(() -> facultyRepository.save(new Faculty("Department of English", "Institute of Foreign Languages")));
 
         // Seed Academic Years if none exist
         AcademicYear year2025 = academicYearRepository.findByYearLabel("2024-2025")
@@ -72,17 +78,30 @@ public class DataInitializer implements CommandLineRunner {
         academicYearRepository.findByYearLabel("2025-2026")
                 .orElseGet(() -> academicYearRepository.save(
                         new AcademicYear("2025-2026", LocalDate.of(2025, 10, 1), LocalDate.of(2026, 7, 31))));
+        academicYearRepository.findByYearLabel("2026-2027")
+                .orElseGet(() -> academicYearRepository.save(
+                        new AcademicYear("2026-2027", LocalDate.of(2026, 10, 1), LocalDate.of(2027, 7, 31))));
+        academicYearRepository.findByYearLabel("2027-2028")
+                .orElseGet(() -> academicYearRepository.save(
+                        new AcademicYear("2027-2028", LocalDate.of(2027, 10, 1), LocalDate.of(2028, 7, 31))));
 
         // Seed Majors if none exist
-        Major csMajor = majorRepository.findByMajorCode("CS-01")
-                .orElseGet(() -> {
-                    Major m = new Major();
-                    m.setMajorName("Computer Science");
-                    m.setMajorCode("CS-01");
-                    m.setFaculty(csFaculty);
-                    m.setDescription("Core Computer Science Program");
-                    return majorRepository.save(m);
-                });
+        Major csMajor = ensureMajor("CS-01", "Computer Science", csFaculty, "Bachelor of Science in Computer Science");
+        ensureMajor("DS-02", "Data Science & AI", csFaculty, "Bachelor of Science in Data Science and AI");
+        ensureMajor("CY-03", "Cybersecurity", csFaculty, "Bachelor of Science in Cybersecurity");
+        ensureMajor("SE-04", "Software Engineering", csFaculty, "Bachelor of Science in Software Engineering");
+
+        ensureMajor("ITE-01", "Information Technology Engineering", iteFaculty, "Bachelor of Engineering in Information Technology");
+        ensureMajor("NCE-02", "Network & Cloud Engineering", iteFaculty, "Bachelor of Engineering in Network & Cloud");
+
+        ensureMajor("TE-01", "Telecommunication & Electronic Engineering", teFaculty, "Bachelor of Engineering in Telecommunications");
+        ensureMajor("ASE-02", "Automation & Supply Chain Systems", teFaculty, "Bachelor of Engineering in Automation");
+
+        ensureMajor("MATH-01", "Applied Mathematics", mathFaculty, "Bachelor of Science in Mathematics");
+
+        ensureMajor("EWB-01", "English for Work & Business", englishFaculty, "Bachelor of Arts in English");
+        ensureMajor("TESOL-02", "TESOL (Teaching English)", englishFaculty, "Bachelor of Education in TESOL");
+        ensureMajor("IS-03", "International Studies", englishFaculty, "Bachelor of Arts in International Studies");
 
         // Seed Admin User
         if (!userRepository.existsByUsername("admin")) {
@@ -270,5 +289,17 @@ public class DataInitializer implements CommandLineRunner {
             serviceFeeRepository.save(fee);
             logger.info("Service fee seeded: {} (${})", fee.getName(), fee.getAmount());
         }
+    }
+
+    private Major ensureMajor(String code, String name, Faculty faculty, String description) {
+        return majorRepository.findByMajorCode(code)
+                .orElseGet(() -> {
+                    Major m = new Major();
+                    m.setMajorCode(code);
+                    m.setMajorName(name);
+                    m.setFaculty(faculty);
+                    m.setDescription(description);
+                    return majorRepository.save(m);
+                });
     }
 }
