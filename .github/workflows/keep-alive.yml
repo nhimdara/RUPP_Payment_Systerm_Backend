@@ -10,11 +10,11 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Render health endpoint
+      - name: Ping Render services
         env:
           RENDER_URL: ${{ vars.RENDER_URL || 'https://rupp-payment-systerm-backend-1.onrender.com' }}
         run: |
-          TARGET="${RENDER_URL%/}/health"
-          echo "Pinging $TARGET"
-          curl -fsS --retry 2 --max-time 120 "$TARGET"
-          echo ""
+          for URL in "${RENDER_URL%/}/health" "https://booklibraryapp-y3-s1.onrender.com"; do
+            echo "Pinging $URL"
+            curl -fsS --retry 2 --max-time 120 "$URL" >/dev/null && echo "OK: $URL"
+          done
